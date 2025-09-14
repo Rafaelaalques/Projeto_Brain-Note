@@ -15,7 +15,7 @@ const pool = new Pool({
   port: process.env.DB_PORT,
 });
 
-// Rota para cadastrar usuário
+// Rota Cadastrar usuário
 app.post('/usuarios', async (req, res) => {
   const { nome, email, senha } = req.body;
   try {
@@ -30,7 +30,7 @@ app.post('/usuarios', async (req, res) => {
   }
 });
 
-// Rota para cadastrar matéria (sem data_estudo e horario)
+// Rota Cadastrar matéria 
 app.post('/materias', async (req, res) => {
   const { id_usuarios, nome, descricao } = req.body;
   try {
@@ -45,7 +45,7 @@ app.post('/materias', async (req, res) => {
   }
 });
 
-// Rota para listar matérias de um usuário
+// Rota listar matérias de um usuário
 app.get('/materias/:id_usuarios', async (req, res) => {
   const { id_usuarios } = req.params;
   try {
