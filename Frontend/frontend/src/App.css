@@ -1,0 +1,83 @@
+.app-background {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-size: cover;
+  background-position: center;
+  padding-top: 50px;
+}
+
+/* Layout principal para ambos os cadastros */
+.cadastro-container {
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  width: 350px;
+  max-width: 90%;
+  text-align: center;
+}
+
+/* Ajuste específico para título menor em matérias */
+.cadastro-container h1 {
+  font-size: 1.6em;
+  margin-bottom: 15px;
+}
+
+.cadastro-container h2 {
+  font-size: 1.3em;
+  margin-bottom: 15px;
+}
+
+.cadastro-container p {
+  font-size: 1em;
+  margin-bottom: 20px;
+}
+
+.cadastro-container label {
+  display: block;
+  margin-bottom: 5px;
+  text-align: left;
+}
+
+.cadastro-container input {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 15px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+button {
+  background-color: orange;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  width: 100%;
+}
+
+button:hover {
+  background-color: darkorange;
+}
+
+/* Lista de matérias */
+.lista-materias {
+  text-align: left;
+  margin-top: 20px;
+}
+
+.lista-materias ul {
+  list-style: none;
+  padding: 0;
+}
+
+.lista-materias li {
+  background-color: #f5f5f5;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
