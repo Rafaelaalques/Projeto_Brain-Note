@@ -1,3 +1,21 @@
+/* ----------------------
+  RESET
+----------------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+/* ----------------------
+  FUNDO LOGIN / CADASTRO
+----------------------- */
 .app-background {
   min-height: 100vh;
   display: flex;
@@ -8,7 +26,8 @@
   padding-top: 50px;
 }
 
-/* Layout principal para ambos os cadastros */
+/* Layout principal para login e cadastro */
+.login-container,
 .cadastro-container {
   background-color: rgba(255, 255, 255, 0.9);
   padding: 30px;
@@ -19,10 +38,12 @@
   text-align: center;
 }
 
-/* Ajuste específico para título menor em matérias */
+/* Títulos */
+.login-container h2,
 .cadastro-container h1 {
   font-size: 1.6em;
   margin-bottom: 15px;
+  color: #1e293b;
 }
 
 .cadastro-container h2 {
@@ -30,17 +51,21 @@
   margin-bottom: 15px;
 }
 
+.login-container p,
 .cadastro-container p {
   font-size: 1em;
   margin-bottom: 20px;
 }
 
+/* Labels e inputs */
+.login-container label,
 .cadastro-container label {
   display: block;
   margin-bottom: 5px;
   text-align: left;
 }
 
+.login-container input,
 .cadastro-container input {
   width: 100%;
   padding: 8px;
@@ -49,6 +74,7 @@
   border: 1px solid #ccc;
 }
 
+/* Botões */
 button {
   background-color: orange;
   border: none;
@@ -57,13 +83,16 @@ button {
   color: white;
   cursor: pointer;
   width: 100%;
+  font-size: 1rem;
 }
 
 button:hover {
   background-color: darkorange;
 }
 
-/* Lista de matérias */
+/* ----------------------
+  LISTA DE MATÉRIAS
+----------------------- */
 .lista-materias {
   text-align: left;
   margin-top: 20px;
@@ -80,4 +109,75 @@ button:hover {
   padding: 10px;
   border-radius: 8px;
   box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+
+/* ----------------------
+  PAINEL PRINCIPAL
+----------------------- */
+.painel-container {
+  display: flex;
+  height: 100vh;
+}
+
+/* Menu lateral */
+.menu-lateral {
+  width: 220px;
+  background-color: #1e2a38;
+  color: white;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-lateral h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.menu-lateral p {
+  margin-bottom: 2rem;
+  font-size: 1rem;
+}
+
+.menu-lateral ul {
+  list-style: none;
+  padding: 0;
+  flex-grow: 1; /* empurra o botão de logout para baixo */
+}
+
+.menu-lateral li {
+  padding: 0.5rem 0;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.menu-lateral li:hover,
+.menu-lateral li.ativo {
+  background-color: #0ea5e9;
+}
+
+/* Botão de logout */
+.menu-lateral button {
+  margin-top: auto;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background: orange;
+  color: white;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.2s;
+}
+
+.menu-lateral button:hover {
+  background: darkorange;
+}
+
+/* Conteúdo principal */
+.conteudo {
+  flex: 1;
+  padding: 2rem;
+  background-color: #f9fafb;
+  overflow-y: auto;
 }
