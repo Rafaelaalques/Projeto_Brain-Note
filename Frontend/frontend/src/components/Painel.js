@@ -43,7 +43,7 @@ function Painel({ usuario, logout }) {
             borderRadius: "8px",
             background: "orange",
             color: "white",
-            cursor: "pointer"
+            cursor: "pointer",
           }}
         >
           Sair
@@ -53,8 +53,8 @@ function Painel({ usuario, logout }) {
       {/* Conteúdo */}
       <main className="conteudo">
         {telaAtiva === "materias" && <DashboardMaterias usuario={usuario} />}
-        {telaAtiva === "planejamento" && <Planejamento />}
-        {telaAtiva === "evolucao" && <EvolucaoDiaria />}
+        {telaAtiva === "planejamento" && <Planejamento usuario={usuario} />}
+        {telaAtiva === "evolucao" && <EvolucaoDiaria usuario={usuario} />}
       </main>
     </div>
   );

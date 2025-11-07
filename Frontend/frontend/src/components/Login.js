@@ -16,7 +16,7 @@ function Login({ setUsuarioLogado, mudarTela }) {
     try {
       setCarregando(true);
 
-      const resposta = await fetch("http://localhost:5000/login", {
+      const resposta = await fetch("http://localhost:3000/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, senha }),
@@ -24,11 +24,19 @@ function Login({ setUsuarioLogado, mudarTela }) {
 
       if (!resposta.ok) {
         const erro = await resposta.json();
-        throw new Error(erro.error || "Email ou senha incorretos");
+        throw new Error(erro.erro || "Email ou senha incorretos");
       }
 
       const dados = await resposta.json();
-      setUsuarioLogado(dados); // dados contém id_usuarios, nome, email
+
+      console.log("🟢 Login bem-sucedido:", dados);
+
+      // ✅ Salva o usuário logado corretamente
+      setUsuarioLogado(dados);
+
+      // ✅ Redireciona para o painel
+      mudarTela("painel");
+
     } catch (err) {
       console.error(err);
       alert(err.message);
@@ -83,7 +91,11 @@ function Login({ setUsuarioLogado, mudarTela }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            style={{ padding: "10px", borderRadius: "5px", border: "1px solid #ccc" }}
+            style={{
+              padding: "10px",
+              borderRadius: "5px",
+              border: "1px solid #ccc",
+            }}
           />
           <input
             type="password"
@@ -91,7 +103,11 @@ function Login({ setUsuarioLogado, mudarTela }) {
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
             required
-            style={{ padding: "10px", borderRadius: "5px", border: "1px solid #ccc" }}
+            style={{
+              padding: "10px",
+              borderRadius: "5px",
+              border: "1px solid #ccc",
+            }}
           />
           <button
             type="submit"

@@ -13,7 +13,7 @@ function DashboardMaterias({ usuario }) {
   useEffect(() => {
     const fetchMaterias = async () => {
       try {
-        const resposta = await fetch(`http://localhost:5000/materias/${usuario.id_usuarios}`);
+        const resposta = await fetch(`http://localhost:3000/materias/${usuario.id_usuarios}`);
         const dados = await resposta.json();
         // Garantir que dados seja array
         setMaterias(Array.isArray(dados) ? dados : []);
@@ -29,7 +29,7 @@ function DashboardMaterias({ usuario }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const resposta = await fetch("http://localhost:5000/materias", {
+      const resposta = await fetch("http://localhost:3000/materias", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id_usuarios: usuario.id_usuarios, nome, descricao }),
@@ -47,7 +47,7 @@ function DashboardMaterias({ usuario }) {
   // Excluir matéria
   const excluirMateria = async (id_materias) => {
     try {
-      await fetch(`http://localhost:5000/materias/${id_materias}`, { method: "DELETE" });
+      await fetch(`http://localhost:3000/materias/${id_materias}`, { method: "DELETE" });
       setMaterias(prev => prev.filter(m => m.id_materias !== id_materias));
     } catch (err) {
       console.error(err);
@@ -57,7 +57,7 @@ function DashboardMaterias({ usuario }) {
   // Salvar edição
   const salvarEdicao = async (id_materias) => {
     try {
-      const resposta = await fetch(`http://localhost:5000/materias/${id_materias}`, {
+      const resposta = await fetch(`http://localhost:3000/materias/${id_materias}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nome: editNome, descricao: editDescricao }),

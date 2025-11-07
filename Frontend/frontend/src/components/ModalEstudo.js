@@ -12,7 +12,7 @@ function ModalEstudo({ usuario, onClose }) {
   useEffect(() => {
     const fetchMaterias = async () => {
       try {
-        const resposta = await fetch(`http://localhost:5000/materias/${usuario.id_usuarios}`);
+        const resposta = await fetch(`http://localhost:3000/materias/${usuario.id_usuarios}`);
         const dados = await resposta.json();
         setMaterias(dados);
       } catch (err) {
@@ -25,7 +25,7 @@ function ModalEstudo({ usuario, onClose }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const resposta = await fetch("http://localhost:5000/materias", {
+      const resposta = await fetch("http://localhost:3000/materias", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id_usuarios: usuario.id_usuarios, nome, descricao }),
@@ -37,12 +37,12 @@ function ModalEstudo({ usuario, onClose }) {
   };
 
   const excluirMateria = async (id) => {
-    await fetch(`http://localhost:5000/materias/${id}`, { method: "DELETE" });
+    await fetch(`http://localhost:3000/materias/${id}`, { method: "DELETE" });
     setMaterias(prev => prev.filter(m => m.id_materias !== id));
   };
 
   const salvarEdicao = async (id) => {
-    const resposta = await fetch(`http://localhost:5000/materias/${id}`, {
+    const resposta = await fetch(`http://localhost:3000/materias/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ nome: editNome, descricao: editDescricao }),
