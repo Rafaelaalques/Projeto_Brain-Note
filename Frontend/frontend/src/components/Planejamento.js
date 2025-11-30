@@ -1,3 +1,4 @@
+// Planejamento.jsx (trecho completo - substitua seu arquivo existente por este)
 import { useState, useEffect } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -13,27 +14,26 @@ function Planejamento({ usuario }) {
   const [mostrarModal, setMostrarModal] = useState(false);
   const [dataSelecionada, setDataSelecionada] = useState(null);
   const [materiaSelecionada, setMateriaSelecionada] = useState("");
-  const [eventoAtual, setEventoAtual] = useState(null); // Para editar/excluir
+  const [eventoAtual, setEventoAtual] = useState(null);
 
-  // 🔹 Busca dados do backend
   useEffect(() => {
     const fetchDados = async () => {
       try {
         if (!usuario || !usuario.id_usuarios) return;
 
-        const [materiasRes, planosRes] = await Promise.all([
+        const [materiasRes, planejamentosRes] = await Promise.all([
           fetch(`http://localhost:3000/materias/${usuario.id_usuarios}`),
           fetch(`http://localhost:3000/planejamentos/${usuario.id_usuarios}`),
         ]);
 
         const materiasDados = await materiasRes.json();
-        const planosDados = await planosRes.json();
+        const planejamentosDados = await planejamentosRes.json();
 
-        setMaterias(materiasDados);
+        setMaterias(materiasDados || []);
 
-        const eventosConvertidos = planosDados.map((p) => ({
-          id: p.id.toString(), // ⬅️ garante string
-          title: p.titulo || p.materia,
+        const eventosConvertidos = (planejamentosDados || []).map((p) => ({
+          id: p.id.toString(),
+          title: p.materia || p.titulo,
           start: p.data_inicio,
           end: p.data_fim || p.data_inicio,
           id_materias: p.id_materias,
@@ -50,7 +50,6 @@ function Planejamento({ usuario }) {
     fetchDados();
   }, [usuario]);
 
-  // 🔹 Ao clicar em uma data (novo evento)
   const handleDateClick = (info) => {
     if (!materias.length) {
       alert("Você precisa cadastrar matérias antes de planejar estudos!");
@@ -58,31 +57,27 @@ function Planejamento({ usuario }) {
     }
     setDataSelecionada(info.dateStr);
     setMateriaSelecionada("");
-    setEventoAtual(null); // criar novo
+    setEventoAtual(null);
     setMostrarModal(true);
   };
 
-  // 🔹 Ao clicar em um evento existente (editar/excluir)
   const handleEventClick = (clickInfo) => {
     const ev = eventos.find((e) => e.id === clickInfo.event.id.toString());
     if (!ev) return;
 
     setEventoAtual(ev);
-    setDataSelecionada(ev.start.slice(0, 10)); // pega yyyy-mm-dd
-    setMateriaSelecionada(ev.id_materias.toString());
+    setDataSelecionada(ev.start.slice(0, 10));
+    setMateriaSelecionada(ev.id_materias?.toString() || "");
     setMostrarModal(true);
   };
 
-  // 🔹 Salvar ou atualizar evento
   const salvarPlanejamento = async () => {
     if (!materiaSelecionada) {
       alert("Selecione uma matéria!");
       return;
     }
 
-    const materia = materias.find(
-      (m) => m.id_materias === parseInt(materiaSelecionada)
-    );
+    const materia = materias.find((m) => m.id_materias === parseInt(materiaSelecionada));
     if (!materia) return alert("Matéria inválida!");
 
     const inicioISO = new Date(dataSelecionada).toISOString();
@@ -97,48 +92,39 @@ function Planejamento({ usuario }) {
     };
 
     try {
-      let resposta, eventoSalvo, eventoFormatado;
+      let eventoFormatado;
 
       if (eventoAtual) {
-        // 🔹 Atualizar evento
-        resposta = await fetch(
-          `http://localhost:3000/planejamentos/${eventoAtual.id}`,
-          {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(corpo),
-          }
-        );
-        eventoSalvo = await resposta.json();
+        const resposta = await fetch(`http://localhost:3000/planejamentos/${eventoAtual.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(corpo),
+        });
+
+        const eventoSalvo = await resposta.json();
 
         eventoFormatado = {
-          id: eventoSalvo.id.toString(), // ⬅️ garante string
-          title: eventoSalvo.titulo,
+          id: eventoSalvo.id.toString(),
+          title: eventoSalvo.materia || eventoSalvo.titulo,
           start: eventoSalvo.data_inicio,
           end: eventoSalvo.data_fim || eventoSalvo.data_inicio,
           id_materias: eventoSalvo.id_materias,
         };
 
-        setEventos((prev) =>
-          prev.map((e) =>
-            e.id.toString() === eventoAtual.id.toString()
-              ? eventoFormatado
-              : e
-          )
-        );
+        setEventos((prev) => prev.map((e) => (e.id === eventoFormatado.id ? eventoFormatado : e)));
         alert("Planejamento atualizado com sucesso!");
       } else {
-        // 🔹 Criar novo evento
-        resposta = await fetch("http://localhost:3000/planejamentos", {
+        const resposta = await fetch("http://localhost:3000/planejamentos", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(corpo),
         });
-        eventoSalvo = await resposta.json();
+
+        const eventoSalvo = await resposta.json();
 
         eventoFormatado = {
           id: eventoSalvo.id.toString(),
-          title: eventoSalvo.titulo,
+          title: materia.nome,
           start: eventoSalvo.data_inicio,
           end: eventoSalvo.data_fim || eventoSalvo.data_inicio,
           id_materias: eventoSalvo.id_materias,
@@ -151,33 +137,28 @@ function Planejamento({ usuario }) {
       setMostrarModal(false);
       setMateriaSelecionada("");
       setEventoAtual(null);
+      setDataSelecionada(null);
     } catch (err) {
       console.error("❌ Erro ao salvar evento:", err);
       alert("Erro ao salvar planejamento: " + err.message);
     }
   };
 
-  // 🔹 Excluir evento
   const excluirPlanejamento = async () => {
     if (!eventoAtual) return;
-
     if (!window.confirm("Deseja realmente excluir este planejamento?")) return;
 
     try {
-      const resposta = await fetch(
-        `http://localhost:3000/planejamentos/${eventoAtual.id}`,
-        { method: "DELETE" }
-      );
+      const resposta = await fetch(`http://localhost:3000/planejamentos/${eventoAtual.id}`, { method: "DELETE" });
 
       if (!resposta.ok) throw new Error("Erro ao excluir planejamento");
 
-      setEventos((prev) =>
-        prev.filter((e) => e.id !== eventoAtual.id)
-      );
+      setEventos((prev) => prev.filter((e) => e.id !== eventoAtual.id.toString()));
 
       setMostrarModal(false);
       setEventoAtual(null);
       setMateriaSelecionada("");
+      setDataSelecionada(null);
       alert("Planejamento excluído com sucesso!");
     } catch (err) {
       console.error("❌ Erro ao excluir evento:", err);
@@ -185,9 +166,46 @@ function Planejamento({ usuario }) {
     }
   };
 
+  // --- NOVO: concluir estudo para a matéria (opção B: registra matéria concluída no dia)
+  const concluirEstudo = async () => {
+    if (!materiaSelecionada) return alert("Selecione a matéria que concluiu.");
+
+    try {
+      const body = {
+        id_usuarios: usuario.id_usuarios,
+        id_materias: parseInt(materiaSelecionada),
+        id_planejamento: eventoAtual ? parseInt(eventoAtual.id) : null,
+      };
+
+      const resp = await fetch("http://localhost:3000/evolucao/concluir", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "Erro ao registrar conclusão");
+
+      if (data.jaMarcada) {
+        alert("Você já marcou esta matéria como estudada hoje.");
+      } else {
+        alert("Concluído! Sua evolução foi atualizada.");
+      }
+
+      // opcional: atualizar dados do calendário/evolução local se quiser
+      // por exemplo: atualizar o componente de evolução (ele requisitará os dados do backend)
+      setMostrarModal(false);
+      setEventoAtual(null);
+      setMateriaSelecionada("");
+      setDataSelecionada(null);
+    } catch (err) {
+      console.error("Erro ao concluir estudo:", err);
+      alert(err.message || "Erro ao concluir estudo");
+    }
+  };
+
   if (carregando) return <p>Carregando suas matérias...</p>;
-  if (!usuario || !usuario.id_usuarios)
-    return <p>Usuário não autenticado. Faça login novamente.</p>;
+  if (!usuario || !usuario.id_usuarios) return <p>Usuário não autenticado. Faça login novamente.</p>;
 
   return (
     <div className="planejamento-container">
@@ -205,7 +223,7 @@ function Planejamento({ usuario }) {
         }}
         events={eventos}
         dateClick={handleDateClick}
-        eventClick={handleEventClick} // editar/excluir
+        eventClick={handleEventClick}
         editable={true}
       />
 
@@ -215,10 +233,8 @@ function Planejamento({ usuario }) {
             <h3>
               {eventoAtual ? "Editar" : "Escolha"} matéria para {dataSelecionada}
             </h3>
-            <select
-              value={materiaSelecionada}
-              onChange={(e) => setMateriaSelecionada(e.target.value)}
-            >
+
+            <select value={materiaSelecionada} onChange={(e) => setMateriaSelecionada(e.target.value)}>
               <option value="">Selecione...</option>
               {materias.map((m) => (
                 <option key={m.id_materias} value={m.id_materias}>
@@ -228,22 +244,25 @@ function Planejamento({ usuario }) {
             </select>
 
             <div className="botoes-modal">
-              <button onClick={salvarPlanejamento}>
-                {eventoAtual ? "Atualizar" : "Salvar"}
+              <button onClick={salvarPlanejamento}>{eventoAtual ? "Atualizar" : "Salvar"}</button>
+
+              {/* Botão de concluir estudo (novo) */}
+              <button onClick={concluirEstudo} style={{ background: "#ffb300", color: "#fff" }}>
+                Concluir Estudo
               </button>
+
               {eventoAtual && (
-                <button
-                  onClick={excluirPlanejamento}
-                  style={{ background: "#e53935", color: "#fff" }}
-                >
+                <button onClick={excluirPlanejamento} style={{ background: "#e53935", color: "#fff" }}>
                   Excluir
                 </button>
               )}
+
               <button
                 onClick={() => {
                   setMostrarModal(false);
                   setMateriaSelecionada("");
                   setEventoAtual(null);
+                  setDataSelecionada(null);
                 }}
                 className="btn-cancelar"
               >
